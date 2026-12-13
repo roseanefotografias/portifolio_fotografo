@@ -1,0 +1,142 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model AdminUser {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String // A senha será salva com hash (bcrypt)
+  createdAt DateTime @default(now())
+}
+
+// --- 1. MÓDULO DE EVENTOS E FOTOS ---
+
+model Event {
+  id            String   @id @default(cuid())
+  title         String
+  date          String // Ex: "15 Mai 2026"
+  isLocked      Boolean  @default(false)
+  password      String? // Senha de acesso (se isLocked = true)
+  pricePerPhoto Float    @default(0.0)
+  coverUrl      String? // URL da capa
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  photos Photo[]
+  orders Order[] // Relacionamento com as vendas
+}
+
+model Photo {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  cloudinaryId String // Usaremos o ID do Cloudinary para gerar as URLs dinâmicas com/sem marca d'água
+  isFree       Boolean @default(false) // Foto Cortesia
+  isTeaser     Boolean @default(false) // Aparece na tela de bloqueio
+
+  createdAt DateTime @default(now())
+
+  orderItems OrderItem[] // Relacionamento com as fotos compradas
+}
+
+// --- 2. MÓDULO DE VENDAS (CHECKOUT) ---
+
+model Order {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id])
+
+  customerName  String
+  customerEmail String
+  customerCpf   String
+
+  totalAmount Float
+  status      OrderStatus @default(PENDING) // PENDING, PAID, CANCELLED
+  paymentId   String? // ID gerado pelo Mercado Pago
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items OrderItem[]
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  photoId String
+  photo   Photo  @relation(fields: [photoId], references: [id])
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+}
+
+// --- 3. MÓDULO DE PORTFÓLIO E HOME ---
+
+model PortfolioItem {
+  id        String   @id @default(cuid())
+  src       String // URL da imagem
+  category  String
+  type      ItemType // FOTOGRAFIA ou DESIGN
+  createdAt DateTime @default(now())
+}
+
+enum ItemType {
+  FOTOGRAFIA
+  DESIGN
+}
+
+model FeaturedWork {
+  id       String @id @default(cuid())
+  src      String
+  alt      String
+  category String
+  order    Int // Para controlar a ordem de exibição na Home
+}
+
+// --- 4. MÓDULO DE SERVIÇOS E FORMULÁRIOS ---
+
+model Service {
+  id          String   @id @default(cuid())
+  title       String
+  formType    String // Chave que liga ao FormTemplate
+  description String
+  isActive    Boolean  @default(true)
+  order       Int
+  createdAt   DateTime @default(now())
+}
+
+model FormTemplate {
+  id        String   @id @default(cuid())
+  key       String   @unique // Ex: "ensaio", "evento", "custom_123"
+  name      String
+  fields    Json // Salva o array de objetos [{label: "Nome", type: "text"}]
+  createdAt DateTime @default(now())
+}
+
+// --- 5. CONFIGURAÇÕES GERAIS E CONTATO ---
+
+model SiteSettings {
+  id              String   @id @default("default")
+  siteName        String   @default("Roseane Fotografias")
+  heroSubtitle    String?  @default("Transformando momentos em memórias através da Fotografia")
+  heroDescription String?  @default("Fotografia é sobre contar histórias sem dizer uma palavra. Apenas com o olhar de dentro para fora podemos capturar momentos que não terão replay, mas terão memórias eternizadas em fotos.")
+  description     String?  @default("Capturando a essência de cada momento através de fotografia e design autênticos.")
+  whatsapp        String?
+  contactEmail    String?
+  location        String?  @default("Atendimento em Salvador, BA e região")
+  instagram       String?
+  primaryColor    String?  @default("#000000")
+  secondaryColor  String?  @default("#FFFFFF")
+  accentColor     String?  @default("#EA580C")
+  updatedAt       DateTime @updatedAt
+}
