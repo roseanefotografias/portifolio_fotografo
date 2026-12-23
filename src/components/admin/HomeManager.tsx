@@ -2,7 +2,18 @@
 
 import { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Plus, Trash2, Edit2, Save, Maximize2, X, Eye, EyeOff, Upload } from "lucide-react";
+import {
+  Plus,
+  Trash2,
+  Edit2,
+  Save,
+  Maximize2,
+  X,
+  Eye,
+  EyeOff,
+  Upload,
+  SlidersHorizontal,
+} from "lucide-react";
 import Image from "next/image";
 
 type FeaturedWorkItem = {
@@ -22,6 +33,20 @@ type ServiceItem = {
   order?: number;
 };
 
+type UploadLimits = {
+  featuredMaxCount: number;
+  featuredMaxUploadMb: number;
+  portfolioMaxUploadMb: number;
+  settingsMaxUploadMb: number;
+};
+
+const DEFAULT_LIMITS: UploadLimits = {
+  featuredMaxCount: 10,
+  featuredMaxUploadMb: 12,
+  portfolioMaxUploadMb: 20,
+  settingsMaxUploadMb: 8,
+};
+
 export function HomeManager({ formTemplates }: { formTemplates: any }) {
   const [featuredWorks, setFeaturedWorks] = useState<FeaturedWorkItem[]>([]);
   const [isLoadingFeatured, setIsLoadingFeatured] = useState(true);
@@ -33,6 +58,9 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
     category: "",
   });
   const [expandedPhoto, setExpandedPhoto] = useState<string | null>(null);
+
+  const [limits, setLimits] = useState<UploadLimits>(DEFAULT_LIMITS);
+  const [isSavingLimits, setIsSavingLimits] = useState(false);
 
   const [services, setServices] = useState<ServiceItem[]>([]);
   const [isLoadingServices, setIsLoadingServices] = useState(true);
@@ -49,6 +77,23 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
   });
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const fetchLimits = async () => {
+    try {
+      const res = await fetch("/api/admin/settings", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        setLimits({
+          featuredMaxCount: Number(data?.featuredMaxCount) || DEFAULT_LIMITS.featuredMaxCount,
+          featuredMaxUploadMb: Number(data?.featuredMaxUploadMb) || DEFAULT_LIMITS.featuredMaxUploadMb,
+          portfolioMaxUploadMb: Number(data?.portfolioMaxUploadMb) || DEFAULT_LIMITS.portfolioMaxUploadMb,
+          settingsMaxUploadMb: Number(data?.settingsMaxUploadMb) || DEFAULT_LIMITS.settingsMaxUploadMb,
+        });
+      }
+    } catch (error) {
+      console.error("Erro ao carregar limites de upload:", error);
+    }
+  };
 
   const fetchFeaturedWorks = async () => {
     try {
@@ -81,12 +126,48 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
   };
 
   useEffect(() => {
+    fetchLimits();
     fetchFeaturedWorks();
     fetchServices();
   }, []);
 
+  const handleSaveLimits = async () => {
+    try {
+      setIsSavingLimits(true);
+      const payload = {
+        featuredMaxCount: Math.min(30, Math.max(1, Number(limits.featuredMaxCount) || 10)),
+        featuredMaxUploadMb: Math.min(50, Math.max(1, Number(limits.featuredMaxUploadMb) || 12)),
+        portfolioMaxUploadMb: Math.min(100, Math.max(1, Number(limits.portfolioMaxUploadMb) || 20)),
+        settingsMaxUploadMb: limits.settingsMaxUploadMb,
+      };
+
+      const res = await fetch("/api/admin/settings", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data?.error || "Erro ao salvar parâmetros de upload.");
+        return;
+      }
+
+      setLimits(payload);
+      window.dispatchEvent(
+        new CustomEvent("theme-settings-updated", { detail: payload })
+      );
+      alert("Parâmetros de limite salvos com sucesso!");
+    } catch (error) {
+      console.error("Erro ao salvar parâmetros:", error);
+      alert("Erro de conexão ao salvar parâmetros.");
+    } finally {
+      setIsSavingLimits(false);
+    }
+  };
+
   const triggerImageSelect = () => {
-    if (featuredWorks.length >= 10 || isUploading) return;
+    if (featuredWorks.length >= limits.featuredMaxCount || isUploading) return;
     fileInputRef.current?.click();
   };
 
@@ -95,8 +176,14 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
     e.target.value = "";
     if (!file) return;
 
-    if (featuredWorks.length >= 10) {
-      alert("Limite máximo de 10 fotos atingido.");
+    if (featuredWorks.length >= limits.featuredMaxCount) {
+      alert(`Limite máximo de ${limits.featuredMaxCount} fotos atingido.`);
+      return;
+    }
+
+    const maxBytes = limits.featuredMaxUploadMb * 1024 * 1024;
+    if (file.size > maxBytes) {
+      alert(`A imagem excede o limite de ${limits.featuredMaxUploadMb}MB.`);
       return;
     }
 
@@ -104,6 +191,7 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
       setIsUploading(true);
       const formData = new FormData();
       formData.append("file", file);
+      formData.append("scope", "featured");
 
       const uploadRes = await fetch("/api/admin/upload", {
         method: "POST",
@@ -338,26 +426,108 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
     }
   };
 
+  const isAtFeaturedLimit = featuredWorks.length >= limits.featuredMaxCount;
+
   return (
     <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-10">
       {/* SEÇÃO: Destaques */}
-      <div className="bg-white p-6 rounded-xl shadow-sm border border-neutral-200">
-        <div className="flex justify-between items-center mb-6 border-b border-neutral-100 pb-4">
+      <div className="bg-white p-6 rounded-xl shadow-sm border border-neutral-200 space-y-6">
+        <div className="flex flex-col md:flex-row md:justify-between md:items-center gap-4 border-b border-neutral-100 pb-4">
           <div>
             <h3 className="text-xl font-bold text-primary">Trabalhos em Destaque</h3>
-            <p className="text-sm text-neutral-500">Vitrine da Home (Limite: 10 fotos).</p>
+            <p className="text-sm text-neutral-500">
+              Vitrine da Home (Limite: {limits.featuredMaxCount} fotos • Até{" "}
+              <strong className="text-neutral-700">{limits.featuredMaxUploadMb} MB</strong> por imagem).
+            </p>
           </div>
           <input type="file" accept="image/*" ref={fileInputRef} onChange={handleImageSelected} className="hidden" />
           <button
+            type="button"
             onClick={triggerImageSelect}
-            className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium disabled:opacity-50"
-            disabled={featuredWorks.length >= 10 || isUploading}
+            className="flex items-center justify-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium disabled:opacity-50 shrink-0"
+            disabled={isAtFeaturedLimit || isUploading}
           >
-            <Upload size={16} />{" "}
+            <Upload size={16} />
             {isUploading
               ? "Enviando..."
-              : `Selecionar Imagem (${featuredWorks.length}/10)`}
+              : `Selecionar Imagem (${featuredWorks.length}/${limits.featuredMaxCount})`}
           </button>
+        </div>
+
+        {/* Parâmetros de Quantidade e Tamanho Máximo */}
+        <div className="bg-neutral-50 border border-neutral-200 rounded-xl p-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <span className="text-xs font-bold uppercase text-neutral-600 flex items-center gap-1.5">
+              <SlidersHorizontal size={14} /> Parâmetros de Limite (Destaques & Portfólio)
+            </span>
+            <button
+              type="button"
+              onClick={handleSaveLimits}
+              disabled={isSavingLimits}
+              className="inline-flex items-center justify-center gap-1.5 bg-neutral-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-accent transition-colors disabled:opacity-50"
+            >
+              <Save size={14} /> {isSavingLimits ? "Salvando..." : "Salvar Limites"}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label className="text-[11px] font-bold text-neutral-500 uppercase">
+                Qtd. Máx. Destaques
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={30}
+                value={limits.featuredMaxCount}
+                onChange={(e) =>
+                  setLimits((prev) => ({
+                    ...prev,
+                    featuredMaxCount: Number(e.target.value) || 1,
+                  }))
+                }
+                className="w-full mt-1 border border-neutral-300 rounded-lg px-3 py-1.5 text-sm bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-neutral-500 uppercase">
+                Máx. MB por Foto (Destaques)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={50}
+                value={limits.featuredMaxUploadMb}
+                onChange={(e) =>
+                  setLimits((prev) => ({
+                    ...prev,
+                    featuredMaxUploadMb: Number(e.target.value) || 1,
+                  }))
+                }
+                className="w-full mt-1 border border-neutral-300 rounded-lg px-3 py-1.5 text-sm bg-white"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold text-neutral-500 uppercase">
+                Máx. MB por Foto (Portfólio)
+              </label>
+              <input
+                type="number"
+                min={1}
+                max={100}
+                value={limits.portfolioMaxUploadMb}
+                onChange={(e) =>
+                  setLimits((prev) => ({
+                    ...prev,
+                    portfolioMaxUploadMb: Number(e.target.value) || 1,
+                  }))
+                }
+                className="w-full mt-1 border border-neutral-300 rounded-lg px-3 py-1.5 text-sm bg-white"
+              />
+            </div>
+          </div>
+          <p className="text-[11px] text-neutral-500 mt-2">
+            Tela inicial (capa/perfil) mantém o limite padrão de {limits.settingsMaxUploadMb} MB.
+          </p>
         </div>
 
         {isLoadingFeatured ? (
@@ -395,6 +565,7 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
                       className="w-full border-b border-neutral-300 bg-transparent text-primary font-medium mb-4 focus:outline-none text-sm"
                     />
                     <button
+                      type="button"
                       onClick={() => handleSaveFeatured(work.id)}
                       disabled={isSavingFeatured}
                       className="bg-accent text-white py-2 rounded-md font-medium text-sm flex items-center justify-center gap-2 mt-auto disabled:opacity-50"
@@ -405,10 +576,10 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
                 ) : (
                   <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-between p-4 z-10">
                     <div className="flex justify-between items-start">
-                      <button onClick={() => setExpandedPhoto(work.src)} className="bg-white/20 text-white p-2 rounded-full hover:bg-accent transition-colors backdrop-blur-sm"><Maximize2 size={16} /></button>
+                      <button type="button" onClick={() => setExpandedPhoto(work.src)} className="bg-white/20 text-white p-2 rounded-full hover:bg-accent transition-colors backdrop-blur-sm"><Maximize2 size={16} /></button>
                       <div className="flex gap-2">
-                        <button onClick={() => startEditingFeatured(work)} className="bg-white text-primary p-2 rounded-full hover:bg-neutral-200 transition-colors"><Edit2 size={16} /></button>
-                        <button onClick={() => removeFeatured(work.id)} className="bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition-colors"><Trash2 size={16} /></button>
+                        <button type="button" onClick={() => startEditingFeatured(work)} className="bg-white text-primary p-2 rounded-full hover:bg-neutral-200 transition-colors"><Edit2 size={16} /></button>
+                        <button type="button" onClick={() => removeFeatured(work.id)} className="bg-red-500 text-white p-2 rounded-full hover:bg-red-600 transition-colors"><Trash2 size={16} /></button>
                       </div>
                     </div>
                     <div>
@@ -431,6 +602,7 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
             <p className="text-sm text-neutral-500">Altere textos, pause ou vincule formulários aos cartões.</p>
           </div>
           <button
+            type="button"
             onClick={handleAddService}
             disabled={isSavingService}
             className="flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-lg hover:bg-accent transition-colors text-sm font-medium disabled:opacity-50"
@@ -489,13 +661,14 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
                     </div>
                     <div className="flex gap-2 pt-2 border-t border-neutral-100">
                       <button
+                        type="button"
                         onClick={() => handleSaveService(service.id)}
                         disabled={isSavingService}
                         className="flex items-center gap-1 bg-accent text-white px-4 py-2 rounded-md text-sm font-medium disabled:opacity-50"
                       >
                         <Save size={16} /> {isSavingService ? "Salvando..." : "Salvar"}
                       </button>
-                      <button onClick={() => removeService(service.id)} className="flex items-center gap-1 bg-red-50 text-red-600 px-4 py-2 rounded-md text-sm font-medium"><Trash2 size={16} /> Excluir</button>
+                      <button type="button" onClick={() => removeService(service.id)} className="flex items-center gap-1 bg-red-50 text-red-600 px-4 py-2 rounded-md text-sm font-medium"><Trash2 size={16} /> Excluir</button>
                     </div>
                   </div>
                 ) : (
@@ -509,10 +682,10 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
                       <p className="text-sm text-neutral-600 leading-relaxed">{service.description}</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 shrink-0">
-                      <button onClick={() => toggleServiceStatus(service)} className={`flex items-center justify-center gap-2 border px-4 py-2 rounded-lg text-sm font-medium ${service.isActive ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'}`}>
+                      <button type="button" onClick={() => toggleServiceStatus(service)} className={`flex items-center justify-center gap-2 border px-4 py-2 rounded-lg text-sm font-medium ${service.isActive ? 'border-red-200 text-red-600 hover:bg-red-50' : 'border-emerald-200 text-emerald-600 hover:bg-emerald-50'}`}>
                         {service.isActive ? <EyeOff size={16} /> : <Eye size={16} />} {service.isActive ? "Pausar" : "Ativar"}
                       </button>
-                      <button onClick={() => startEditingService(service)} className="flex items-center justify-center gap-2 border border-neutral-300 text-neutral-600 px-4 py-2 rounded-lg hover:bg-neutral-100 text-sm font-medium"><Edit2 size={16} /> Editar</button>
+                      <button type="button" onClick={() => startEditingService(service)} className="flex items-center justify-center gap-2 border border-neutral-300 text-neutral-600 px-4 py-2 rounded-lg hover:bg-neutral-100 text-sm font-medium"><Edit2 size={16} /> Editar</button>
                     </div>
                   </>
                 )}
@@ -528,7 +701,7 @@ export function HomeManager({ formTemplates }: { formTemplates: any }) {
           <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setExpandedPhoto(null)} className="absolute inset-0 bg-black/90 backdrop-blur-sm" />
             <motion.div initial={{ scale: 0.95, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.95, opacity: 0 }} className="relative z-10 w-full max-w-4xl aspect-[3/4] sm:aspect-square md:aspect-[3/2] bg-neutral-900 rounded-xl overflow-hidden shadow-2xl flex items-center justify-center">
-              <button onClick={() => setExpandedPhoto(null)} className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors z-20 bg-black/40 p-2 rounded-full backdrop-blur-md"><X size={24} /></button>
+              <button type="button" onClick={() => setExpandedPhoto(null)} className="absolute top-4 right-4 text-white/70 hover:text-white transition-colors z-20 bg-black/40 p-2 rounded-full backdrop-blur-md"><X size={24} /></button>
               <Image src={expandedPhoto} alt="Expandido" fill className="object-contain" />
             </motion.div>
           </div>

@@ -206,15 +206,23 @@ exports.Prisma.SiteSettingsScalarFieldEnum = {
   siteName: 'siteName',
   heroSubtitle: 'heroSubtitle',
   heroDescription: 'heroDescription',
+  heroCoverUrl: 'heroCoverUrl',
+  profilePicUrl: 'profilePicUrl',
+  logoUrl: 'logoUrl',
   description: 'description',
   whatsapp: 'whatsapp',
   contactEmail: 'contactEmail',
+  resendFromEmail: 'resendFromEmail',
   location: 'location',
   instagram: 'instagram',
   primaryColor: 'primaryColor',
   secondaryColor: 'secondaryColor',
   accentColor: 'accentColor',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  featuredMaxCount: 'featuredMaxCount',
+  featuredMaxUploadMb: 'featuredMaxUploadMb',
+  portfolioMaxUploadMb: 'portfolioMaxUploadMb',
+  settingsMaxUploadMb: 'settingsMaxUploadMb'
 };
 
 exports.Prisma.SortOrder = {

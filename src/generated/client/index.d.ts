@@ -11431,8 +11431,24 @@ export namespace Prisma {
 
   export type AggregateSiteSettings = {
     _count: SiteSettingsCountAggregateOutputType | null
+    _avg: SiteSettingsAvgAggregateOutputType | null
+    _sum: SiteSettingsSumAggregateOutputType | null
     _min: SiteSettingsMinAggregateOutputType | null
     _max: SiteSettingsMaxAggregateOutputType | null
+  }
+
+  export type SiteSettingsAvgAggregateOutputType = {
+    featuredMaxCount: number | null
+    featuredMaxUploadMb: number | null
+    portfolioMaxUploadMb: number | null
+    settingsMaxUploadMb: number | null
+  }
+
+  export type SiteSettingsSumAggregateOutputType = {
+    featuredMaxCount: number | null
+    featuredMaxUploadMb: number | null
+    portfolioMaxUploadMb: number | null
+    settingsMaxUploadMb: number | null
   }
 
   export type SiteSettingsMinAggregateOutputType = {
@@ -11440,15 +11456,23 @@ export namespace Prisma {
     siteName: string | null
     heroSubtitle: string | null
     heroDescription: string | null
+    heroCoverUrl: string | null
+    profilePicUrl: string | null
+    logoUrl: string | null
     description: string | null
     whatsapp: string | null
     contactEmail: string | null
+    resendFromEmail: string | null
     location: string | null
     instagram: string | null
     primaryColor: string | null
     secondaryColor: string | null
     accentColor: string | null
     updatedAt: Date | null
+    featuredMaxCount: number | null
+    featuredMaxUploadMb: number | null
+    portfolioMaxUploadMb: number | null
+    settingsMaxUploadMb: number | null
   }
 
   export type SiteSettingsMaxAggregateOutputType = {
@@ -11456,15 +11480,23 @@ export namespace Prisma {
     siteName: string | null
     heroSubtitle: string | null
     heroDescription: string | null
+    heroCoverUrl: string | null
+    profilePicUrl: string | null
+    logoUrl: string | null
     description: string | null
     whatsapp: string | null
     contactEmail: string | null
+    resendFromEmail: string | null
     location: string | null
     instagram: string | null
     primaryColor: string | null
     secondaryColor: string | null
     accentColor: string | null
     updatedAt: Date | null
+    featuredMaxCount: number | null
+    featuredMaxUploadMb: number | null
+    portfolioMaxUploadMb: number | null
+    settingsMaxUploadMb: number | null
   }
 
   export type SiteSettingsCountAggregateOutputType = {
@@ -11472,33 +11504,63 @@ export namespace Prisma {
     siteName: number
     heroSubtitle: number
     heroDescription: number
+    heroCoverUrl: number
+    profilePicUrl: number
+    logoUrl: number
     description: number
     whatsapp: number
     contactEmail: number
+    resendFromEmail: number
     location: number
     instagram: number
     primaryColor: number
     secondaryColor: number
     accentColor: number
     updatedAt: number
+    featuredMaxCount: number
+    featuredMaxUploadMb: number
+    portfolioMaxUploadMb: number
+    settingsMaxUploadMb: number
     _all: number
   }
 
+
+  export type SiteSettingsAvgAggregateInputType = {
+    featuredMaxCount?: true
+    featuredMaxUploadMb?: true
+    portfolioMaxUploadMb?: true
+    settingsMaxUploadMb?: true
+  }
+
+  export type SiteSettingsSumAggregateInputType = {
+    featuredMaxCount?: true
+    featuredMaxUploadMb?: true
+    portfolioMaxUploadMb?: true
+    settingsMaxUploadMb?: true
+  }
 
   export type SiteSettingsMinAggregateInputType = {
     id?: true
     siteName?: true
     heroSubtitle?: true
     heroDescription?: true
+    heroCoverUrl?: true
+    profilePicUrl?: true
+    logoUrl?: true
     description?: true
     whatsapp?: true
     contactEmail?: true
+    resendFromEmail?: true
     location?: true
     instagram?: true
     primaryColor?: true
     secondaryColor?: true
     accentColor?: true
     updatedAt?: true
+    featuredMaxCount?: true
+    featuredMaxUploadMb?: true
+    portfolioMaxUploadMb?: true
+    settingsMaxUploadMb?: true
   }
 
   export type SiteSettingsMaxAggregateInputType = {
@@ -11506,15 +11568,23 @@ export namespace Prisma {
     siteName?: true
     heroSubtitle?: true
     heroDescription?: true
+    heroCoverUrl?: true
+    profilePicUrl?: true
+    logoUrl?: true
     description?: true
     whatsapp?: true
     contactEmail?: true
+    resendFromEmail?: true
     location?: true
     instagram?: true
     primaryColor?: true
     secondaryColor?: true
     accentColor?: true
     updatedAt?: true
+    featuredMaxCount?: true
+    featuredMaxUploadMb?: true
+    portfolioMaxUploadMb?: true
+    settingsMaxUploadMb?: true
   }
 
   export type SiteSettingsCountAggregateInputType = {
@@ -11522,15 +11592,23 @@ export namespace Prisma {
     siteName?: true
     heroSubtitle?: true
     heroDescription?: true
+    heroCoverUrl?: true
+    profilePicUrl?: true
+    logoUrl?: true
     description?: true
     whatsapp?: true
     contactEmail?: true
+    resendFromEmail?: true
     location?: true
     instagram?: true
     primaryColor?: true
     secondaryColor?: true
     accentColor?: true
     updatedAt?: true
+    featuredMaxCount?: true
+    featuredMaxUploadMb?: true
+    portfolioMaxUploadMb?: true
+    settingsMaxUploadMb?: true
     _all?: true
   }
 
@@ -11572,6 +11650,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: SiteSettingsAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: SiteSettingsSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: SiteSettingsMinAggregateInputType
@@ -11602,6 +11692,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: SiteSettingsCountAggregateInputType | true
+    _avg?: SiteSettingsAvgAggregateInputType
+    _sum?: SiteSettingsSumAggregateInputType
     _min?: SiteSettingsMinAggregateInputType
     _max?: SiteSettingsMaxAggregateInputType
   }
@@ -11611,16 +11703,26 @@ export namespace Prisma {
     siteName: string
     heroSubtitle: string | null
     heroDescription: string | null
+    heroCoverUrl: string | null
+    profilePicUrl: string | null
+    logoUrl: string | null
     description: string | null
     whatsapp: string | null
     contactEmail: string | null
+    resendFromEmail: string | null
     location: string | null
     instagram: string | null
     primaryColor: string | null
     secondaryColor: string | null
     accentColor: string | null
     updatedAt: Date
+    featuredMaxCount: number
+    featuredMaxUploadMb: number
+    portfolioMaxUploadMb: number
+    settingsMaxUploadMb: number
     _count: SiteSettingsCountAggregateOutputType | null
+    _avg: SiteSettingsAvgAggregateOutputType | null
+    _sum: SiteSettingsSumAggregateOutputType | null
     _min: SiteSettingsMinAggregateOutputType | null
     _max: SiteSettingsMaxAggregateOutputType | null
   }
@@ -11644,15 +11746,23 @@ export namespace Prisma {
     siteName?: boolean
     heroSubtitle?: boolean
     heroDescription?: boolean
+    heroCoverUrl?: boolean
+    profilePicUrl?: boolean
+    logoUrl?: boolean
     description?: boolean
     whatsapp?: boolean
     contactEmail?: boolean
+    resendFromEmail?: boolean
     location?: boolean
     instagram?: boolean
     primaryColor?: boolean
     secondaryColor?: boolean
     accentColor?: boolean
     updatedAt?: boolean
+    featuredMaxCount?: boolean
+    featuredMaxUploadMb?: boolean
+    portfolioMaxUploadMb?: boolean
+    settingsMaxUploadMb?: boolean
   }, ExtArgs["result"]["siteSettings"]>
 
   export type SiteSettingsSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -11660,15 +11770,23 @@ export namespace Prisma {
     siteName?: boolean
     heroSubtitle?: boolean
     heroDescription?: boolean
+    heroCoverUrl?: boolean
+    profilePicUrl?: boolean
+    logoUrl?: boolean
     description?: boolean
     whatsapp?: boolean
     contactEmail?: boolean
+    resendFromEmail?: boolean
     location?: boolean
     instagram?: boolean
     primaryColor?: boolean
     secondaryColor?: boolean
     accentColor?: boolean
     updatedAt?: boolean
+    featuredMaxCount?: boolean
+    featuredMaxUploadMb?: boolean
+    portfolioMaxUploadMb?: boolean
+    settingsMaxUploadMb?: boolean
   }, ExtArgs["result"]["siteSettings"]>
 
   export type SiteSettingsSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -11676,15 +11794,23 @@ export namespace Prisma {
     siteName?: boolean
     heroSubtitle?: boolean
     heroDescription?: boolean
+    heroCoverUrl?: boolean
+    profilePicUrl?: boolean
+    logoUrl?: boolean
     description?: boolean
     whatsapp?: boolean
     contactEmail?: boolean
+    resendFromEmail?: boolean
     location?: boolean
     instagram?: boolean
     primaryColor?: boolean
     secondaryColor?: boolean
     accentColor?: boolean
     updatedAt?: boolean
+    featuredMaxCount?: boolean
+    featuredMaxUploadMb?: boolean
+    portfolioMaxUploadMb?: boolean
+    settingsMaxUploadMb?: boolean
   }, ExtArgs["result"]["siteSettings"]>
 
   export type SiteSettingsSelectScalar = {
@@ -11692,18 +11818,26 @@ export namespace Prisma {
     siteName?: boolean
     heroSubtitle?: boolean
     heroDescription?: boolean
+    heroCoverUrl?: boolean
+    profilePicUrl?: boolean
+    logoUrl?: boolean
     description?: boolean
     whatsapp?: boolean
     contactEmail?: boolean
+    resendFromEmail?: boolean
     location?: boolean
     instagram?: boolean
     primaryColor?: boolean
     secondaryColor?: boolean
     accentColor?: boolean
     updatedAt?: boolean
+    featuredMaxCount?: boolean
+    featuredMaxUploadMb?: boolean
+    portfolioMaxUploadMb?: boolean
+    settingsMaxUploadMb?: boolean
   }
 
-  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "heroSubtitle" | "heroDescription" | "description" | "whatsapp" | "contactEmail" | "location" | "instagram" | "primaryColor" | "secondaryColor" | "accentColor" | "updatedAt", ExtArgs["result"]["siteSettings"]>
+  export type SiteSettingsOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "siteName" | "heroSubtitle" | "heroDescription" | "heroCoverUrl" | "profilePicUrl" | "logoUrl" | "description" | "whatsapp" | "contactEmail" | "resendFromEmail" | "location" | "instagram" | "primaryColor" | "secondaryColor" | "accentColor" | "updatedAt" | "featuredMaxCount" | "featuredMaxUploadMb" | "portfolioMaxUploadMb" | "settingsMaxUploadMb", ExtArgs["result"]["siteSettings"]>
 
   export type $SiteSettingsPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "SiteSettings"
@@ -11713,15 +11847,23 @@ export namespace Prisma {
       siteName: string
       heroSubtitle: string | null
       heroDescription: string | null
+      heroCoverUrl: string | null
+      profilePicUrl: string | null
+      logoUrl: string | null
       description: string | null
       whatsapp: string | null
       contactEmail: string | null
+      resendFromEmail: string | null
       location: string | null
       instagram: string | null
       primaryColor: string | null
       secondaryColor: string | null
       accentColor: string | null
       updatedAt: Date
+      featuredMaxCount: number
+      featuredMaxUploadMb: number
+      portfolioMaxUploadMb: number
+      settingsMaxUploadMb: number
     }, ExtArgs["result"]["siteSettings"]>
     composites: {}
   }
@@ -12149,15 +12291,23 @@ export namespace Prisma {
     readonly siteName: FieldRef<"SiteSettings", 'String'>
     readonly heroSubtitle: FieldRef<"SiteSettings", 'String'>
     readonly heroDescription: FieldRef<"SiteSettings", 'String'>
+    readonly heroCoverUrl: FieldRef<"SiteSettings", 'String'>
+    readonly profilePicUrl: FieldRef<"SiteSettings", 'String'>
+    readonly logoUrl: FieldRef<"SiteSettings", 'String'>
     readonly description: FieldRef<"SiteSettings", 'String'>
     readonly whatsapp: FieldRef<"SiteSettings", 'String'>
     readonly contactEmail: FieldRef<"SiteSettings", 'String'>
+    readonly resendFromEmail: FieldRef<"SiteSettings", 'String'>
     readonly location: FieldRef<"SiteSettings", 'String'>
     readonly instagram: FieldRef<"SiteSettings", 'String'>
     readonly primaryColor: FieldRef<"SiteSettings", 'String'>
     readonly secondaryColor: FieldRef<"SiteSettings", 'String'>
     readonly accentColor: FieldRef<"SiteSettings", 'String'>
     readonly updatedAt: FieldRef<"SiteSettings", 'DateTime'>
+    readonly featuredMaxCount: FieldRef<"SiteSettings", 'Int'>
+    readonly featuredMaxUploadMb: FieldRef<"SiteSettings", 'Int'>
+    readonly portfolioMaxUploadMb: FieldRef<"SiteSettings", 'Int'>
+    readonly settingsMaxUploadMb: FieldRef<"SiteSettings", 'Int'>
   }
     
 
@@ -12656,15 +12806,23 @@ export namespace Prisma {
     siteName: 'siteName',
     heroSubtitle: 'heroSubtitle',
     heroDescription: 'heroDescription',
+    heroCoverUrl: 'heroCoverUrl',
+    profilePicUrl: 'profilePicUrl',
+    logoUrl: 'logoUrl',
     description: 'description',
     whatsapp: 'whatsapp',
     contactEmail: 'contactEmail',
+    resendFromEmail: 'resendFromEmail',
     location: 'location',
     instagram: 'instagram',
     primaryColor: 'primaryColor',
     secondaryColor: 'secondaryColor',
     accentColor: 'accentColor',
-    updatedAt: 'updatedAt'
+    updatedAt: 'updatedAt',
+    featuredMaxCount: 'featuredMaxCount',
+    featuredMaxUploadMb: 'featuredMaxUploadMb',
+    portfolioMaxUploadMb: 'portfolioMaxUploadMb',
+    settingsMaxUploadMb: 'settingsMaxUploadMb'
   };
 
   export type SiteSettingsScalarFieldEnum = (typeof SiteSettingsScalarFieldEnum)[keyof typeof SiteSettingsScalarFieldEnum]
@@ -13376,15 +13534,23 @@ export namespace Prisma {
     siteName?: StringFilter<"SiteSettings"> | string
     heroSubtitle?: StringNullableFilter<"SiteSettings"> | string | null
     heroDescription?: StringNullableFilter<"SiteSettings"> | string | null
+    heroCoverUrl?: StringNullableFilter<"SiteSettings"> | string | null
+    profilePicUrl?: StringNullableFilter<"SiteSettings"> | string | null
+    logoUrl?: StringNullableFilter<"SiteSettings"> | string | null
     description?: StringNullableFilter<"SiteSettings"> | string | null
     whatsapp?: StringNullableFilter<"SiteSettings"> | string | null
     contactEmail?: StringNullableFilter<"SiteSettings"> | string | null
+    resendFromEmail?: StringNullableFilter<"SiteSettings"> | string | null
     location?: StringNullableFilter<"SiteSettings"> | string | null
     instagram?: StringNullableFilter<"SiteSettings"> | string | null
     primaryColor?: StringNullableFilter<"SiteSettings"> | string | null
     secondaryColor?: StringNullableFilter<"SiteSettings"> | string | null
     accentColor?: StringNullableFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeFilter<"SiteSettings"> | Date | string
+    featuredMaxCount?: IntFilter<"SiteSettings"> | number
+    featuredMaxUploadMb?: IntFilter<"SiteSettings"> | number
+    portfolioMaxUploadMb?: IntFilter<"SiteSettings"> | number
+    settingsMaxUploadMb?: IntFilter<"SiteSettings"> | number
   }
 
   export type SiteSettingsOrderByWithRelationInput = {
@@ -13392,15 +13558,23 @@ export namespace Prisma {
     siteName?: SortOrder
     heroSubtitle?: SortOrderInput | SortOrder
     heroDescription?: SortOrderInput | SortOrder
+    heroCoverUrl?: SortOrderInput | SortOrder
+    profilePicUrl?: SortOrderInput | SortOrder
+    logoUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     whatsapp?: SortOrderInput | SortOrder
     contactEmail?: SortOrderInput | SortOrder
+    resendFromEmail?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
     instagram?: SortOrderInput | SortOrder
     primaryColor?: SortOrderInput | SortOrder
     secondaryColor?: SortOrderInput | SortOrder
     accentColor?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
   }
 
   export type SiteSettingsWhereUniqueInput = Prisma.AtLeast<{
@@ -13411,15 +13585,23 @@ export namespace Prisma {
     siteName?: StringFilter<"SiteSettings"> | string
     heroSubtitle?: StringNullableFilter<"SiteSettings"> | string | null
     heroDescription?: StringNullableFilter<"SiteSettings"> | string | null
+    heroCoverUrl?: StringNullableFilter<"SiteSettings"> | string | null
+    profilePicUrl?: StringNullableFilter<"SiteSettings"> | string | null
+    logoUrl?: StringNullableFilter<"SiteSettings"> | string | null
     description?: StringNullableFilter<"SiteSettings"> | string | null
     whatsapp?: StringNullableFilter<"SiteSettings"> | string | null
     contactEmail?: StringNullableFilter<"SiteSettings"> | string | null
+    resendFromEmail?: StringNullableFilter<"SiteSettings"> | string | null
     location?: StringNullableFilter<"SiteSettings"> | string | null
     instagram?: StringNullableFilter<"SiteSettings"> | string | null
     primaryColor?: StringNullableFilter<"SiteSettings"> | string | null
     secondaryColor?: StringNullableFilter<"SiteSettings"> | string | null
     accentColor?: StringNullableFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeFilter<"SiteSettings"> | Date | string
+    featuredMaxCount?: IntFilter<"SiteSettings"> | number
+    featuredMaxUploadMb?: IntFilter<"SiteSettings"> | number
+    portfolioMaxUploadMb?: IntFilter<"SiteSettings"> | number
+    settingsMaxUploadMb?: IntFilter<"SiteSettings"> | number
   }, "id">
 
   export type SiteSettingsOrderByWithAggregationInput = {
@@ -13427,18 +13609,28 @@ export namespace Prisma {
     siteName?: SortOrder
     heroSubtitle?: SortOrderInput | SortOrder
     heroDescription?: SortOrderInput | SortOrder
+    heroCoverUrl?: SortOrderInput | SortOrder
+    profilePicUrl?: SortOrderInput | SortOrder
+    logoUrl?: SortOrderInput | SortOrder
     description?: SortOrderInput | SortOrder
     whatsapp?: SortOrderInput | SortOrder
     contactEmail?: SortOrderInput | SortOrder
+    resendFromEmail?: SortOrderInput | SortOrder
     location?: SortOrderInput | SortOrder
     instagram?: SortOrderInput | SortOrder
     primaryColor?: SortOrderInput | SortOrder
     secondaryColor?: SortOrderInput | SortOrder
     accentColor?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
     _count?: SiteSettingsCountOrderByAggregateInput
+    _avg?: SiteSettingsAvgOrderByAggregateInput
     _max?: SiteSettingsMaxOrderByAggregateInput
     _min?: SiteSettingsMinOrderByAggregateInput
+    _sum?: SiteSettingsSumOrderByAggregateInput
   }
 
   export type SiteSettingsScalarWhereWithAggregatesInput = {
@@ -13449,15 +13641,23 @@ export namespace Prisma {
     siteName?: StringWithAggregatesFilter<"SiteSettings"> | string
     heroSubtitle?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     heroDescription?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
+    heroCoverUrl?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
+    profilePicUrl?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
+    logoUrl?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     description?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     whatsapp?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     contactEmail?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
+    resendFromEmail?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     location?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     instagram?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     primaryColor?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     secondaryColor?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     accentColor?: StringNullableWithAggregatesFilter<"SiteSettings"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"SiteSettings"> | Date | string
+    featuredMaxCount?: IntWithAggregatesFilter<"SiteSettings"> | number
+    featuredMaxUploadMb?: IntWithAggregatesFilter<"SiteSettings"> | number
+    portfolioMaxUploadMb?: IntWithAggregatesFilter<"SiteSettings"> | number
+    settingsMaxUploadMb?: IntWithAggregatesFilter<"SiteSettings"> | number
   }
 
   export type AdminUserCreateInput = {
@@ -14044,15 +14244,23 @@ export namespace Prisma {
     siteName?: string
     heroSubtitle?: string | null
     heroDescription?: string | null
+    heroCoverUrl?: string | null
+    profilePicUrl?: string | null
+    logoUrl?: string | null
     description?: string | null
     whatsapp?: string | null
     contactEmail?: string | null
+    resendFromEmail?: string | null
     location?: string | null
     instagram?: string | null
     primaryColor?: string | null
     secondaryColor?: string | null
     accentColor?: string | null
     updatedAt?: Date | string
+    featuredMaxCount?: number
+    featuredMaxUploadMb?: number
+    portfolioMaxUploadMb?: number
+    settingsMaxUploadMb?: number
   }
 
   export type SiteSettingsUncheckedCreateInput = {
@@ -14060,15 +14268,23 @@ export namespace Prisma {
     siteName?: string
     heroSubtitle?: string | null
     heroDescription?: string | null
+    heroCoverUrl?: string | null
+    profilePicUrl?: string | null
+    logoUrl?: string | null
     description?: string | null
     whatsapp?: string | null
     contactEmail?: string | null
+    resendFromEmail?: string | null
     location?: string | null
     instagram?: string | null
     primaryColor?: string | null
     secondaryColor?: string | null
     accentColor?: string | null
     updatedAt?: Date | string
+    featuredMaxCount?: number
+    featuredMaxUploadMb?: number
+    portfolioMaxUploadMb?: number
+    settingsMaxUploadMb?: number
   }
 
   export type SiteSettingsUpdateInput = {
@@ -14076,15 +14292,23 @@ export namespace Prisma {
     siteName?: StringFieldUpdateOperationsInput | string
     heroSubtitle?: NullableStringFieldUpdateOperationsInput | string | null
     heroDescription?: NullableStringFieldUpdateOperationsInput | string | null
+    heroCoverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePicUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    resendFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     instagram?: NullableStringFieldUpdateOperationsInput | string | null
     primaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     accentColor?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    featuredMaxCount?: IntFieldUpdateOperationsInput | number
+    featuredMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    portfolioMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    settingsMaxUploadMb?: IntFieldUpdateOperationsInput | number
   }
 
   export type SiteSettingsUncheckedUpdateInput = {
@@ -14092,15 +14316,23 @@ export namespace Prisma {
     siteName?: StringFieldUpdateOperationsInput | string
     heroSubtitle?: NullableStringFieldUpdateOperationsInput | string | null
     heroDescription?: NullableStringFieldUpdateOperationsInput | string | null
+    heroCoverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePicUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    resendFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     instagram?: NullableStringFieldUpdateOperationsInput | string | null
     primaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     accentColor?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    featuredMaxCount?: IntFieldUpdateOperationsInput | number
+    featuredMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    portfolioMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    settingsMaxUploadMb?: IntFieldUpdateOperationsInput | number
   }
 
   export type SiteSettingsCreateManyInput = {
@@ -14108,15 +14340,23 @@ export namespace Prisma {
     siteName?: string
     heroSubtitle?: string | null
     heroDescription?: string | null
+    heroCoverUrl?: string | null
+    profilePicUrl?: string | null
+    logoUrl?: string | null
     description?: string | null
     whatsapp?: string | null
     contactEmail?: string | null
+    resendFromEmail?: string | null
     location?: string | null
     instagram?: string | null
     primaryColor?: string | null
     secondaryColor?: string | null
     accentColor?: string | null
     updatedAt?: Date | string
+    featuredMaxCount?: number
+    featuredMaxUploadMb?: number
+    portfolioMaxUploadMb?: number
+    settingsMaxUploadMb?: number
   }
 
   export type SiteSettingsUpdateManyMutationInput = {
@@ -14124,15 +14364,23 @@ export namespace Prisma {
     siteName?: StringFieldUpdateOperationsInput | string
     heroSubtitle?: NullableStringFieldUpdateOperationsInput | string | null
     heroDescription?: NullableStringFieldUpdateOperationsInput | string | null
+    heroCoverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePicUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    resendFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     instagram?: NullableStringFieldUpdateOperationsInput | string | null
     primaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     accentColor?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    featuredMaxCount?: IntFieldUpdateOperationsInput | number
+    featuredMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    portfolioMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    settingsMaxUploadMb?: IntFieldUpdateOperationsInput | number
   }
 
   export type SiteSettingsUncheckedUpdateManyInput = {
@@ -14140,15 +14388,23 @@ export namespace Prisma {
     siteName?: StringFieldUpdateOperationsInput | string
     heroSubtitle?: NullableStringFieldUpdateOperationsInput | string | null
     heroDescription?: NullableStringFieldUpdateOperationsInput | string | null
+    heroCoverUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    profilePicUrl?: NullableStringFieldUpdateOperationsInput | string | null
+    logoUrl?: NullableStringFieldUpdateOperationsInput | string | null
     description?: NullableStringFieldUpdateOperationsInput | string | null
     whatsapp?: NullableStringFieldUpdateOperationsInput | string | null
     contactEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    resendFromEmail?: NullableStringFieldUpdateOperationsInput | string | null
     location?: NullableStringFieldUpdateOperationsInput | string | null
     instagram?: NullableStringFieldUpdateOperationsInput | string | null
     primaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     secondaryColor?: NullableStringFieldUpdateOperationsInput | string | null
     accentColor?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    featuredMaxCount?: IntFieldUpdateOperationsInput | number
+    featuredMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    portfolioMaxUploadMb?: IntFieldUpdateOperationsInput | number
+    settingsMaxUploadMb?: IntFieldUpdateOperationsInput | number
   }
 
   export type StringFilter<$PrismaModel = never> = {
@@ -14720,15 +14976,30 @@ export namespace Prisma {
     siteName?: SortOrder
     heroSubtitle?: SortOrder
     heroDescription?: SortOrder
+    heroCoverUrl?: SortOrder
+    profilePicUrl?: SortOrder
+    logoUrl?: SortOrder
     description?: SortOrder
     whatsapp?: SortOrder
     contactEmail?: SortOrder
+    resendFromEmail?: SortOrder
     location?: SortOrder
     instagram?: SortOrder
     primaryColor?: SortOrder
     secondaryColor?: SortOrder
     accentColor?: SortOrder
     updatedAt?: SortOrder
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
+  }
+
+  export type SiteSettingsAvgOrderByAggregateInput = {
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
   }
 
   export type SiteSettingsMaxOrderByAggregateInput = {
@@ -14736,15 +15007,23 @@ export namespace Prisma {
     siteName?: SortOrder
     heroSubtitle?: SortOrder
     heroDescription?: SortOrder
+    heroCoverUrl?: SortOrder
+    profilePicUrl?: SortOrder
+    logoUrl?: SortOrder
     description?: SortOrder
     whatsapp?: SortOrder
     contactEmail?: SortOrder
+    resendFromEmail?: SortOrder
     location?: SortOrder
     instagram?: SortOrder
     primaryColor?: SortOrder
     secondaryColor?: SortOrder
     accentColor?: SortOrder
     updatedAt?: SortOrder
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
   }
 
   export type SiteSettingsMinOrderByAggregateInput = {
@@ -14752,15 +15031,30 @@ export namespace Prisma {
     siteName?: SortOrder
     heroSubtitle?: SortOrder
     heroDescription?: SortOrder
+    heroCoverUrl?: SortOrder
+    profilePicUrl?: SortOrder
+    logoUrl?: SortOrder
     description?: SortOrder
     whatsapp?: SortOrder
     contactEmail?: SortOrder
+    resendFromEmail?: SortOrder
     location?: SortOrder
     instagram?: SortOrder
     primaryColor?: SortOrder
     secondaryColor?: SortOrder
     accentColor?: SortOrder
     updatedAt?: SortOrder
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
+  }
+
+  export type SiteSettingsSumOrderByAggregateInput = {
+    featuredMaxCount?: SortOrder
+    featuredMaxUploadMb?: SortOrder
+    portfolioMaxUploadMb?: SortOrder
+    settingsMaxUploadMb?: SortOrder
   }
 
   export type StringFieldUpdateOperationsInput = {

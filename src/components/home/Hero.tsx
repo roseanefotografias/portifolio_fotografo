@@ -9,6 +9,11 @@ const DEFAULT_SUBTITLE =
   "Transformando momentos em memórias através da Fotografia";
 const DEFAULT_DESCRIPTION =
   "Fotografia é sobre contar histórias sem dizer uma palavra. Apenas com o olhar de dentro para fora podemos capturar momentos que não terão replay, mas terão memórias eternizadas em fotos.";
+const DEFAULT_COVER_URL = "/images/cover.jpg";
+
+function isExternalUrl(url: string) {
+  return /^https?:\/\//i.test(url);
+}
 
 export function Hero() {
   const ref = useRef(null);
@@ -17,27 +22,53 @@ export function Hero() {
     title: siteConfig.name || "Roseane Fotografias",
     subtitle: DEFAULT_SUBTITLE,
     description: DEFAULT_DESCRIPTION,
+    coverUrl: DEFAULT_COVER_URL,
+    profileUrl: siteConfig.images?.profile || "/images/profile.jpg",
   });
 
   useEffect(() => {
     let active = true;
 
-    fetch("/api/settings", { cache: "no-store" })
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data) return;
-        setHeroData((prev) => ({
-          title: data.siteName || prev.title,
-          subtitle: data.heroSubtitle || prev.subtitle,
-          description: data.heroDescription || prev.description,
-        }));
-      })
-      .catch((error) => {
-        console.error("Erro ao carregar textos da tela inicial:", error);
-      });
+    const loadHeroSettings = () => {
+      fetch("/api/settings", { cache: "no-store" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!active || !data) return;
+          setHeroData((prev) => ({
+            title: data.siteName || prev.title,
+            subtitle: data.heroSubtitle || prev.subtitle,
+            description: data.heroDescription || prev.description,
+            coverUrl: data.heroCoverUrl || prev.coverUrl,
+            profileUrl: data.profilePicUrl || prev.profileUrl,
+          }));
+        })
+        .catch((error) => {
+          console.error("Erro ao carregar textos da tela inicial:", error);
+        });
+    };
+
+    loadHeroSettings();
+
+    const handleThemeUpdated = (event: Event) => {
+      const detail = (event as CustomEvent)?.detail;
+      if (!detail) {
+        loadHeroSettings();
+        return;
+      }
+      setHeroData((prev) => ({
+        title: detail.siteName || prev.title,
+        subtitle: detail.heroSubtitle || prev.subtitle,
+        description: detail.heroDescription || prev.description,
+        coverUrl: detail.heroCoverUrl || prev.coverUrl,
+        profileUrl: detail.profilePicUrl || prev.profileUrl,
+      }));
+    };
+
+    window.addEventListener("theme-settings-updated", handleThemeUpdated);
 
     return () => {
       active = false;
+      window.removeEventListener("theme-settings-updated", handleThemeUpdated);
     };
   }, []);
 
@@ -62,10 +93,11 @@ export function Hero() {
         className="absolute inset-0 z-0 w-full h-full"
       >
         <Image
-          src="/images/cover.jpg"
+          src={heroData.coverUrl}
           alt="Imagem de Fundo"
           fill
           sizes="100vw"
+          unoptimized={isExternalUrl(heroData.coverUrl)}
           className="object-cover opacity-40"
           priority
         />
@@ -86,10 +118,11 @@ export function Hero() {
           className="relative w-[144px] h-[144px] md:w-[192px] md:h-[192px] rounded-full overflow-hidden border-4 border-white shadow-2xl mb-6"
         >
           <Image
-            src={siteConfig.images.profile}
+            src={heroData.profileUrl}
             alt={heroData.title}
             fill
             sizes="(max-width: 768px) 144px, 192px"
+            unoptimized={isExternalUrl(heroData.profileUrl)}
             className="object-cover"
             priority
           />

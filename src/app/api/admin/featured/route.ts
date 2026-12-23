@@ -36,26 +36,53 @@ export async function GET() {
 
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
-    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
+    return NextResponse.json(
+      { error: "Não autorizado" },
+      { status: 401 }
+    );
   }
 
   try {
-    const currentCount = await prisma.featuredWork.count();
-    if (currentCount >= MAX_FEATURED_ITEMS) {
-      return NextResponse.json(
-        { error: `Limite máximo de ${MAX_FEATURED_ITEMS} trabalhos em destaque atingido.` },
-        { status: 400 }
-      );
-    }
-
     const body = await request.json();
-    const src = typeof body?.src === "string" ? body.src.trim() : "";
-    const alt = typeof body?.alt === "string" ? body.alt.trim().slice(0, 120) : "";
-    const category = typeof body?.category === "string" ? body.category.trim().slice(0, 60) : "";
+
+    const src = typeof body?.src === "string"
+      ? body.src.trim()
+      : "";
+
+    const alt = typeof body?.alt === "string"
+      ? body.alt.trim().slice(0, 120)
+      : "";
+
+    const category = typeof body?.category === "string"
+      ? body.category.trim().slice(0, 60)
+      : "";
 
     if (!isSafeImageSrc(src) || !alt || !category) {
       return NextResponse.json(
         { error: "Imagem, título e categoria são obrigatórios." },
+        { status: 400 }
+      );
+    }
+
+    // Busca o limite configurado no painel
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: {
+        featuredMaxCount: true,
+      },
+    });
+
+    // Limite padrão caso não exista configuração
+    const maxFeaturedItems = settings?.featuredMaxCount ?? 10;
+
+    // Conta os destaques cadastrados
+    const currentCount = await prisma.featuredWork.count();
+
+    if (currentCount >= maxFeaturedItems) {
+      return NextResponse.json(
+        {
+          error: `Limite máximo de ${maxFeaturedItems} trabalhos em destaque atingido. Remova um trabalho ou aumente o limite nas configurações.`,
+        },
         { status: 400 }
       );
     }
@@ -65,14 +92,21 @@ export async function POST(request: Request) {
         src,
         alt,
         category,
-        order: typeof body?.order === "number" ? body.order : currentCount,
+        order: typeof body?.order === "number"
+          ? body.order
+          : currentCount,
       },
     });
 
     return NextResponse.json(created, { status: 201 });
+
   } catch (error) {
     console.error("Erro ao criar destaque:", error);
-    return NextResponse.json({ error: "Erro ao salvar destaque" }, { status: 500 });
+
+    return NextResponse.json(
+      { error: "Erro ao salvar destaque" },
+      { status: 500 }
+    );
   }
 }
 

@@ -127,16 +127,24 @@ model FormTemplate {
 
 model SiteSettings {
   id              String   @id @default("default")
-  siteName        String   @default("Roseane Fotografias")
+  siteName        String   @default("Fotografia & Design")
   heroSubtitle    String?  @default("Transformando momentos em memórias através da Fotografia")
   heroDescription String?  @default("Fotografia é sobre contar histórias sem dizer uma palavra. Apenas com o olhar de dentro para fora podemos capturar momentos que não terão replay, mas terão memórias eternizadas em fotos.")
+  heroCoverUrl    String?  @default("/images/cover.jpg")
+  profilePicUrl   String?  @default("/images/profile.jpg")
+  logoUrl         String?  @default("/images/logo.png")
   description     String?  @default("Capturando a essência de cada momento através de fotografia e design autênticos.")
   whatsapp        String?
   contactEmail    String?
+  resendFromEmail String?
   location        String?  @default("Atendimento em Salvador, BA e região")
   instagram       String?
   primaryColor    String?  @default("#000000")
   secondaryColor  String?  @default("#FFFFFF")
   accentColor     String?  @default("#EA580C")
   updatedAt       DateTime @updatedAt
+  featuredMaxCount     Int      @default(10)
+  featuredMaxUploadMb  Int      @default(12)
+  portfolioMaxUploadMb Int      @default(20)
+  settingsMaxUploadMb  Int      @default(8)
 }

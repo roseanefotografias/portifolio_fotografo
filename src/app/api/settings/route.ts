@@ -19,19 +19,27 @@ export async function GET() {
         .replace(/\/+$/, "") || "";
 
     return NextResponse.json({
-      siteName: settings?.siteName || siteConfig.name || "Roseane Fotografias",
+      siteName: settings?.siteName || siteConfig.name || "Fotografia & Design",
       heroSubtitle: settings?.heroSubtitle || DEFAULT_HERO_SUBTITLE,
       heroDescription: settings?.heroDescription || DEFAULT_HERO_DESCRIPTION,
+      heroCoverUrl: settings?.heroCoverUrl || "/images/cover.jpg",
+      profilePicUrl: settings?.profilePicUrl || siteConfig.images?.profile || "/images/profile.jpg",
+      logoUrl: settings?.logoUrl || siteConfig.images?.logo || "/images/logo.png",
       description:
         settings?.description ||
         "Eternizando momentos únicos e construindo identidades visuais memoráveis através da lente e do design.",
       whatsapp: (settings?.whatsapp || siteConfig.whatsapp || "").replace(/\D/g, ""),
       contactEmail: settings?.contactEmail || "",
+      resendFromEmail: settings?.resendFromEmail || "",
       location: settings?.location || "Atendimento em Salvador, BA e região",
       instagram: settings?.instagram || fallbackInstagram,
-      primaryColor: settings?.primaryColor || "#000000",
-      secondaryColor: settings?.secondaryColor || "#FFFFFF",
-      accentColor: settings?.accentColor || "#EA580C",
+      primaryColor: settings?.primaryColor || siteConfig.colors?.primary || "#000000",
+      secondaryColor: settings?.secondaryColor || siteConfig.colors?.secondary || "#FFFFFF",
+      accentColor: settings?.accentColor || siteConfig.colors?.accent || "#EA580C",
+      featuredMaxCount: settings?.featuredMaxCount ?? 10,
+      featuredMaxUploadMb: settings?.featuredMaxUploadMb ?? 10,
+      portfolioMaxUploadMb: settings?.portfolioMaxUploadMb ?? 10,
+      settingsMaxUploadMb: settings?.settingsMaxUploadMb ?? 8,
     });
   } catch (error) {
     console.error("Erro ao buscar configurações públicas:", error);

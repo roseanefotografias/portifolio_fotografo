@@ -1,9 +1,10 @@
+
 import { NextResponse } from "next/server";
 import crypto from "crypto";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/avif"];
-const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8MB
 
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
@@ -17,7 +18,10 @@ export async function POST(request: Request) {
 
     if (!cloudName || !apiKey || !apiSecret) {
       return NextResponse.json(
-        { error: "Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY e CLOUDINARY_API_SECRET no .env." },
+        {
+          error:
+            "Configure CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY e CLOUDINARY_API_SECRET no .env.",
+        },
         { status: 500 }
       );
     }
@@ -26,7 +30,10 @@ export async function POST(request: Request) {
     const file = formData.get("file");
 
     if (!(file instanceof File)) {
-      return NextResponse.json({ error: "Arquivo de imagem não enviado." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Arquivo de imagem não enviado." },
+        { status: 400 }
+      );
     }
 
     if (!ALLOWED_TYPES.includes(file.type)) {
@@ -36,9 +43,37 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.size > MAX_FILE_SIZE) {
+    // Identifica o tipo de upload
+    const rawScope = formData.get("scope");
+
+    const scope: "featured" | "portfolio" | "settings" =
+      rawScope === "portfolio" || rawScope === "settings"
+        ? rawScope
+        : "featured";
+
+    // Busca os limites configurados no banco de dados
+    const settings = await prisma.siteSettings.findUnique({
+      where: { id: "default" },
+      select: {
+        featuredMaxUploadMb: true,
+        portfolioMaxUploadMb: true,
+        settingsMaxUploadMb: true,
+      },
+    });
+
+    // Define o limite conforme o scope
+    const maxMb =
+      scope === "portfolio"
+        ? settings?.portfolioMaxUploadMb ?? 20
+        : scope === "settings"
+          ? settings?.settingsMaxUploadMb ?? 8
+          : settings?.featuredMaxUploadMb ?? 12;
+
+    const maxFileSize = maxMb * 1024 * 1024;
+
+    if (file.size > maxFileSize) {
       return NextResponse.json(
-        { error: "Imagem excede o limite de 8MB." },
+        { error: `Imagem excede o limite de ${maxMb}MB.` },
         { status: 400 }
       );
     }
@@ -48,9 +83,15 @@ export async function POST(request: Request) {
     const base64Data = `data:${file.type};base64,${buffer.toString("base64")}`;
 
     const timestamp = Math.floor(Date.now() / 1000);
-    const folder = "roseane-fotografias/featured";
 
-    // Parâmetros assináveis ordenados alfabeticamente pela chave: folder, timestamp
+    const rawFolder = formData.get("folder");
+
+    const folder =
+      typeof rawFolder === "string" && rawFolder === "settings"
+        ? "roseane-fotografias/settings"
+        : "roseane-fotografias/featured";
+
+    // Parâmetros assináveis ordenados alfabeticamente
     const paramsToSign: Record<string, string | number> = {
       folder,
       timestamp,
@@ -67,6 +108,7 @@ export async function POST(request: Request) {
       .digest("hex");
 
     const uploadPayload = new FormData();
+
     uploadPayload.append("file", base64Data);
     uploadPayload.append("api_key", apiKey);
     uploadPayload.append("timestamp", String(timestamp));
@@ -85,8 +127,13 @@ export async function POST(request: Request) {
 
     if (!cloudinaryRes.ok || !cloudinaryData?.secure_url) {
       console.error("Erro Cloudinary:", cloudinaryData);
+
       return NextResponse.json(
-        { error: cloudinaryData?.error?.message || "Falha ao enviar imagem para o storage." },
+        {
+          error:
+            cloudinaryData?.error?.message ||
+            "Falha ao enviar imagem para o storage.",
+        },
         { status: 502 }
       );
     }
@@ -97,6 +144,10 @@ export async function POST(request: Request) {
     });
   } catch (error) {
     console.error("Erro no upload:", error);
-    return NextResponse.json({ error: "Erro interno ao processar upload." }, { status: 500 });
+
+    return NextResponse.json(
+      { error: "Erro interno ao processar upload." },
+      { status: 500 }
+    );
   }
 }
